@@ -1,327 +1,263 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>إدارة المتجر</title>
-<style>
-  :root {
-    --bg: #f6f7fb;
-    --card: #ffffff;
-    --text: #18181b;
-    --muted: #6b7280;
-    --primary: #7c3aed;
-    --primary-soft: #f3e8ff;
-    --success: #15803d;
-    --danger: #b91c1c;
-    --border: #e5e7eb;
-  }
-  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 76px; }
-  header {
-    position: sticky; top: 0; z-index: 10;
-    background: var(--card); border-bottom: 1px solid var(--border);
-    padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
-  }
-  header h1 { margin: 0; font-size: 1.05rem; }
-  .container { padding: 14px; max-width: 640px; margin: 0 auto; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 14px; padding: 14px; margin-bottom: 12px;
-  }
-  .kpi-title { font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; }
-  .kpi-val { font-size: 1.15rem; font-weight: 700; }
-  .pos { color: var(--success); }
-  .neg { color: var(--danger); }
-  .tabs {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
-    background: var(--card); border-top: 1px solid var(--border);
-    display: grid; grid-template-columns: repeat(4, 1fr);
-  }
-  .tab-btn {
-    border: 0; background: none; padding: 10px 4px; font-size: 0.78rem;
-    color: var(--muted); cursor: pointer;
-  }
-  .tab-btn.active { color: var(--primary); font-weight: 700; background: var(--primary-soft); }
-  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; }
-  .row:last-child { border-bottom: 0; }
-  input, select, button.action {
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); font-size: 0.9rem; margin-bottom: 8px;
-  }
-  button.action {
-    background: var(--primary); color: #fff; border: 0; font-weight: 600; cursor: pointer;
-  }
-  button.small {
-    width: auto; padding: 5px 10px; font-size: 0.78rem; margin: 0 2px;
-    border-radius: 8px; border: 1px solid var(--border); background: #fff; cursor: pointer;
-  }
-  .badge { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
-  .hidden { display: none; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1730" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>إدارة المتجر</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<header>
-  <h1>إدارة المتجر</h1>
-  <div>
-    <button class="small" onclick="toggleCurrency()">العملة: <span id="curLabel">دولار</span></button>
-    <button class="small" onclick="exportData()">نسخة احتياطية</button>
+<div id="app">
+
+  <!-- ==================== الشريط العلوي ==================== -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9l1.6-4.8A1 1 0 0 1 5.5 3.5h13a1 1 0 0 1 .9.7L21 9M3 9v10a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 19V9M3 9h18M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3" /></svg>
+        </div>
+        <div class="brand-text">
+          <h1 id="storeNameEl">إدارة المتجر</h1>
+          <small>نقطة بيع ومخزون</small>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <div class="currency-switch" role="radiogroup" aria-label="عملة العرض">
+          <button type="button" data-action="set-display" data-display="usd" role="radio">$</button>
+          <button type="button" data-action="set-display" data-display="syp" role="radio">ل.س</button>
+          <button type="button" data-action="set-display" data-display="both" role="radio">معاً</button>
+        </div>
+        <button type="button" class="top-icon" data-action="open-settings" aria-label="الإعدادات والنسخ الاحتياطي">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
+        </button>
+      </div>
+    </div>
+
+    <button type="button" class="rate-bar" data-action="open-rate" aria-label="تعديل سعر الصرف">
+      <span class="rate-cell">
+        <span class="rate-label">السعر الأساسي <i class="rate-badge" id="rateBadge">افتراضي</i></span>
+        <strong id="rateBase">—</strong>
+      </span>
+      <span class="rate-cell">
+        <span class="rate-label">سعر الفواتير</span>
+        <strong id="rateInvoice">—</strong>
+      </span>
+      <span class="rate-cell">
+        <span class="rate-label">فرق السعر</span>
+        <strong id="rateDiff">—</strong>
+      </span>
+      <span class="rate-edit" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" /></svg>
+      </span>
+    </button>
+  </header>
+
+  <main class="views">
+
+    <!-- ==================== الرئيسية: التقارير ==================== -->
+    <section class="view active" id="view-home" aria-label="الرئيسية">
+      <div class="segmented" id="periodSeg">
+        <button type="button" data-action="set-period" data-period="all" class="active">الكل</button>
+        <button type="button" data-action="set-period" data-period="today">اليوم</button>
+        <button type="button" data-action="set-period" data-period="week">7 أيام</button>
+        <button type="button" data-action="set-period" data-period="month">هذا الشهر</button>
+      </div>
+
+      <div class="hero">
+        <div class="hero-top">
+          <span>صافي الربح</span>
+          <span class="hero-chip" id="heroInvoices">0 فاتورة</span>
+        </div>
+        <div class="hero-value" id="kpiProfit">0</div>
+        <div class="hero-sub" id="kpiProfitSub"></div>
+        <div class="hero-split">
+          <div><span>إجمالي المبيعات</span><strong id="kpiSales">0</strong><small id="kpiSalesSub"></small></div>
+          <div><span>الربح الإجمالي (قبل المصاريف)</span><strong id="kpiGross">0</strong><small id="kpiGrossSub"></small></div>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <span class="kpi-ico ico-blue"><svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" /></svg></span>
+          <span class="kpi-label">قيمة المخزون (تكلفة)</span>
+          <strong id="kpiStock">0</strong><small id="kpiStockSub"></small>
+        </div>
+        <div class="kpi">
+          <span class="kpi-ico ico-red"><svg viewBox="0 0 24 24"><path d="M12 3v18M17 7.5C17 5.6 14.8 4.5 12 4.5S7 5.6 7 7.5 9 10.3 12 11s5 1.6 5 3.5-2.2 3.5-5 3.5-5-1.1-5-3" /></svg></span>
+          <span class="kpi-label">المصاريف المسجلة</span>
+          <strong id="kpiExpenses" class="neg">0</strong><small id="kpiExpensesSub"></small>
+        </div>
+        <div class="kpi">
+          <span class="kpi-ico ico-green"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M17 7H9M17 7v8" /></svg></span>
+          <span class="kpi-label">ديون لنا</span>
+          <strong id="kpiRecv">0</strong><small id="kpiRecvSub"></small>
+        </div>
+        <div class="kpi">
+          <span class="kpi-ico ico-amber"><svg viewBox="0 0 24 24"><path d="M17 7L7 17M7 17h8M7 17V9" /></svg></span>
+          <span class="kpi-label">ديون علينا</span>
+          <strong id="kpiPay">0</strong><small id="kpiPaySub"></small>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><strong>🏆 الأكثر مبيعاً</strong><span class="muted small" id="topHint"></span></div>
+        <div id="topProducts"></div>
+      </div>
+
+      <div class="card alert-card">
+        <div class="card-head"><strong>⚠️ تنبيهات نقص المخزون (أقل من 3 قطع)</strong></div>
+        <div id="lowStockList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== الجرد ==================== -->
+    <section class="view" id="view-stock" aria-label="الجرد">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input id="stockSearch" type="search" placeholder="ابحث بالاسم أو الباركود..." autocomplete="off" enterkeyhint="search" />
+        </div>
+        <button type="button" class="scan-btn" data-action="scan" data-target="stock" aria-label="مسح باركود">
+          <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8" /></svg>
+        </button>
+      </div>
+
+      <div class="chips" id="stockChips"></div>
+
+      <div class="list-toolbar">
+        <span class="muted small" id="stockCount">0 قطعة</span>
+        <button type="button" class="btn btn-primary btn-sm" data-action="new-product">
+          <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg> إضافة قطعة جديدة
+        </button>
+      </div>
+
+      <div class="stock-grid" id="stockList"></div>
+    </section>
+
+    <!-- ==================== المبيعات: نقطة البيع ==================== -->
+    <section class="view" id="view-sales" aria-label="المبيعات">
+      <div class="search-row">
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+          <input id="posSearch" type="search" placeholder="ابحث بالاسم أو امسح الباركود..." autocomplete="off" enterkeyhint="go" />
+        </div>
+        <button type="button" class="scan-btn" data-action="scan" data-target="pos" aria-label="مسح باركود بالكاميرا">
+          <svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M17 8v8" /></svg>
+        </button>
+      </div>
+
+      <div class="chips" id="posChips"></div>
+      <div class="pos-grid" id="posGrid"></div>
+
+    </section>
+
+    <!-- ==================== الفواتير وسجل المبيعات ==================== -->
+    <section class="view" id="view-invoices" aria-label="الفواتير">
+      <div class="segmented" id="invSeg">
+        <button type="button" class="active" data-action="inv-tab" data-tab="invoices">الفواتير</button>
+        <button type="button" data-action="inv-tab" data-tab="sales">سجل المبيعات</button>
+      </div>
+      <div class="search-box">
+        <svg class="search-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
+        <input id="invSearch" type="search" placeholder="ابحث برقم الفاتورة أو اسم الزبون..." autocomplete="off" />
+      </div>
+      <div id="invoiceList" class="list"></div>
+      <div id="salesList" class="list hidden"></div>
+    </section>
+
+    <!-- ==================== المصاريف والديون ==================== -->
+    <section class="view" id="view-finance" aria-label="المصاريف والديون">
+      <div class="card form-card">
+        <div class="card-head"><strong>إضافة مصروف</strong></div>
+        <form id="expenseForm" class="form-stack" autocomplete="off">
+          <input id="expTitle" placeholder="بند المصروف (إيجار، تغليف، نقل...)" />
+          <input id="expAmount" inputmode="decimal" placeholder="المبلغ ($)" />
+          <div class="preview-line" id="expPreview"></div>
+          <button type="submit" class="btn btn-primary btn-block">تسجيل المصروف</button>
+        </form>
+        <div id="expenseList" class="list compact"></div>
+      </div>
+
+      <div class="card form-card">
+        <div class="card-head"><strong>إدارة الديون</strong></div>
+        <div class="debt-summary">
+          <div class="pos-box"><span>لنا</span><strong id="debtRecvSum">0</strong></div>
+          <div class="neg-box"><span>علينا</span><strong id="debtPaySum">0</strong></div>
+        </div>
+        <form id="debtForm" class="form-stack" autocomplete="off">
+          <input id="debtPerson" placeholder="اسم الزبون أو المورد" />
+          <div class="grid-2">
+            <select id="debtDir">
+              <option value="receivable">لنا (دين على زبون)</option>
+              <option value="payable">علينا (مستحق لمورد)</option>
+            </select>
+            <input id="debtAmt" inputmode="decimal" placeholder="المبلغ ($)" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">إضافة دين</button>
+        </form>
+        <div id="debtList" class="list compact"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== شريط التنقل السفلي ==================== -->
+  <nav class="bottom-nav" aria-label="التبويبات">
+    <button type="button" class="nav-btn active" data-action="go" data-view="home">
+      <svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
+      <span>الرئيسية</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="go" data-view="stock">
+      <svg viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" /></svg>
+      <span>الجرد</span>
+    </button>
+    <button type="button" class="nav-btn nav-main" data-action="go" data-view="sales">
+      <span class="nav-main-circle">
+        <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2" /><circle cx="9" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" /></svg>
+        <span class="nav-badge hidden" id="cartBadge">0</span>
+      </span>
+      <span>المبيعات</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="go" data-view="invoices">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h3" /></svg>
+      <span>الفواتير</span>
+    </button>
+    <button type="button" class="nav-btn" data-action="go" data-view="finance">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" /><path d="M3 10h18M16 15h2" /></svg>
+      <span>المصاريف والديون</span>
+    </button>
+  </nav>
+
+  <div class="checkout-bar hidden" id="checkoutBar">
+    <button type="button" class="checkout-inner" data-action="open-cart">
+      <span class="checkout-count" id="cbCount">0</span>
+      <span class="checkout-totals">
+        <strong id="cbUsd">0</strong>
+        <small id="cbSyp">0</small>
+      </span>
+      <span class="checkout-cta">الفاتورة ←</span>
+    </button>
   </div>
-</header>
 
-<div class="container">
-  <section id="tab-home">
-    <div class="grid-2">
-      <div class="card"><div class="kpi-title">إجمالي المبيعات</div><div class="kpi-val" id="kpiSales">0</div></div>
-      <div class="card"><div class="kpi-title">صافي الربح</div><div class="kpi-val pos" id="kpiProfit">0</div></div>
-      <div class="card"><div class="kpi-title">قيمة المخزون (تكلفة)</div><div class="kpi-val" id="kpiStock">0</div></div>
-      <div class="card"><div class="kpi-title">المصاريف المسجلة</div><div class="kpi-val neg" id="kpiExpenses">0</div></div>
-    </div>
-    <div class="card">
-      <strong>تنبيهات نقص المخزون (أقل من 3 قطع)</strong>
-      <div id="lowStockList" style="margin-top:8px; font-size:0.88rem;">لا توجد تنبيهات حالياً.</div>
-    </div>
-  </section>
+  <!-- ==================== الإشعارات والنوافذ ==================== -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
 
-  <section id="tab-stock" class="hidden">
-    <div class="card">
-      <strong>إضافة قطعة جديدة</strong>
-      <input id="itemName" placeholder="اسم القطعة (مثال: فستان قطني، حذاء رياضي)" />
-      <select id="itemCat">
-        <option value="ملابس">ملابس</option>
-        <option value="أحذية">أحذية</option>
-        <option value="إكسسوارات">إكسسوارات</option>
-      </select>
-      <div class="grid-2">
-        <input id="itemCost" type="number" step="0.01" placeholder="سعر التكلفة ($)" />
-        <input id="itemPrice" type="number" step="0.01" placeholder="سعر البيع ($)" />
-      </div>
-      <input id="itemQty" type="number" placeholder="الكمية المتوفرة" />
-      <button class="action" onclick="addItem()">حفظ القطعة في الجرد</button>
-    </div>
-    <div class="card">
-      <strong>قائمة الجرد</strong>
-      <div id="stockList"></div>
-    </div>
-  </section>
+  <div class="sheet-backdrop" id="sheetBackdrop" data-action="close-sheet"></div>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle" data-action="close-sheet"></div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </div>
 
-  <section id="tab-sales" class="hidden">
-    <div class="card">
-      <strong>تسجيل عملية بيع</strong>
-      <select id="saleItemSelect"></select>
-      <div class="grid-2">
-        <input id="saleQty" type="number" value="1" min="1" placeholder="الكمية" />
-        <select id="saleType">
-          <option value="cash">نقدي</option>
-          <option value="debt">آجل (دين على الزبون)</option>
-        </select>
-      </div>
-      <input id="saleCustomer" placeholder="اسم الزبون (مطلوب في البيع الآجل)" />
-      <button class="action" onclick="recordSale()">إتمام البيع وخصم المخزون</button>
-    </div>
-    <div class="card">
-      <strong>سجل المبيعات</strong>
-      <div id="salesList"></div>
-    </div>
-  </section>
-
-  <section id="tab-finance" class="hidden">
-    <div class="card">
-      <strong>إضافة مصروف</strong>
-      <input id="expTitle" placeholder="بند المصروف (إيجار، تغليف، نقل...)" />
-      <input id="expAmount" type="number" step="0.01" placeholder="المبلغ ($)" />
-      <button class="action" onclick="addExpense()">تسجيل المصروف</button>
-    </div>
-    <div class="card">
-      <strong>إدارة الديون</strong>
-      <input id="debtPerson" placeholder="اسم الزبون أو المورد" />
-      <div class="grid-2">
-        <select id="debtDir">
-          <option value="receivable">لنا (دين على زبون)</option>
-          <option value="payable">علينا (مستحق لمورد)</option>
-        </select>
-        <input id="debtAmt" type="number" step="0.01" placeholder="المبلغ ($)" />
-      </div>
-      <button class="action" onclick="addDebt()">إضافة دين</button>
-      <div id="debtList" style="margin-top:8px;"></div>
-    </div>
-  </section>
+  <input type="file" id="importFile" accept="application/json,.json" hidden />
+  <input type="file" id="imgCamera" accept="image/*" capture="environment" hidden />
+  <input type="file" id="imgGallery" accept="image/*" hidden />
 </div>
 
-<nav class="tabs">
-  <button class="tab-btn active" onclick="switchTab('home', this)">الرئيسية</button>
-  <button class="tab-btn" onclick="switchTab('stock', this)">الجرد</button>
-  <button class="tab-btn" onclick="switchTab('sales', this)">المبيعات</button>
-  <button class="tab-btn" onclick="switchTab('finance', this)">المصاريف والديون</button>
-</nav>
+<!-- منطقة الطباعة (تظهر فقط عند طباعة الفاتورة) -->
+<div id="printArea" aria-hidden="true"></div>
 
-<script>
-const STORAGE_KEY = "store_manager_v1";
-const FX_RATE = 1;
-
-let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
-  useLocal: false,
-  items: [
-    { id: 1, name: "قميص كتان", cat: "ملابس", cost: 12, price: 22, qty: 6 },
-    { id: 2, name: "حقيبة كتف", cat: "إكسسوارات", cost: 8, price: 16, qty: 2 }
-  ],
-  sales: [],
-  expenses: [],
-  debts: []
-};
-
-function save() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  render();
-}
-
-function fmt(usd) {
-  const val = state.useLocal ? usd * FX_RATE : usd;
-  const unit = state.useLocal ? "ل.س" : "$";
-  return `${Number(val).toFixed(2)} ${unit}`;
-}
-
-function toggleCurrency() {
-  state.useLocal = !state.useLocal;
-  save();
-}
-
-function switchTab(name, btn) {
-  document.querySelectorAll("section").forEach(s => s.classList.add("hidden"));
-  document.getElementById("tab-" + name).classList.remove("hidden");
-  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-  btn.classList.add("active");
-}
-
-function addItem() {
-  const name = itemName.value.trim();
-  const cost = parseFloat(itemCost.value);
-  const price = parseFloat(itemPrice.value);
-  const qty = parseInt(itemQty.value, 10);
-  if (!name || isNaN(cost) || isNaN(price) || isNaN(qty) || qty < 0) return alert("يرجى إدخال بيانات صحيحة");
-  state.items.push({ id: Date.now(), name, cat: itemCat.value, cost, price, qty });
-  itemName.value = itemCost.value = itemPrice.value = itemQty.value = "";
-  save();
-}
-
-function adjustQty(id, delta) {
-  const it = state.items.find(x => x.id === id);
-  if (!it) return;
-  it.qty = Math.max(0, it.qty + delta);
-  save();
-}
-
-function recordSale() {
-  const itemId = Number(saleItemSelect.value);
-  const qty = parseInt(saleQty.value, 10);
-  const type = saleType.value;
-  const customer = saleCustomer.value.trim();
-  const it = state.items.find(x => x.id === itemId);
-  if (!it || qty <= 0 || it.qty < qty) return alert("الكمية غير متوفرة في المخزون");
-  if (type === "debt" && !customer) return alert("اكتب اسم الزبون للبيع الآجل");
-
-  it.qty -= qty;
-  const total = it.price * qty;
-  const profit = (it.price - it.cost) * qty;
-  state.sales.unshift({ id: Date.now(), itemName: it.name, qty, total, profit, type, customer });
-  if (type === "debt") {
-    state.debts.unshift({ id: Date.now() + 1, person: customer, dir: "receivable", amount: total, note: `فاتورة ${it.name}` });
-  }
-  saleCustomer.value = "";
-  save();
-}
-
-function addExpense() {
-  const title = expTitle.value.trim();
-  const amount = parseFloat(expAmount.value);
-  if (!title || isNaN(amount) || amount <= 0) return alert("أدخل بند المصروف والمبلغ");
-  state.expenses.unshift({ id: Date.now(), title, amount });
-  expTitle.value = expAmount.value = "";
-  save();
-}
-
-function addDebt() {
-  const person = debtPerson.value.trim();
-  const amount = parseFloat(debtAmt.value);
-  if (!person || isNaN(amount) || amount <= 0) return alert("أدخل الاسم والمبلغ");
-  state.debts.unshift({ id: Date.now(), person, dir: debtDir.value, amount });
-  debtPerson.value = debtAmt.value = "";
-  save();
-}
-
-function settleDebt(id) {
-  state.debts = state.debts.filter(d => d.id !== id);
-  save();
-}
-
-function exportData() {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "store-backup.json";
-  a.click();
-}
-
-function render() {
-  curLabel.textContent = state.useLocal ? "محلي" : "دولار";
-  const salesSum = state.sales.reduce((s, x) => s + x.total, 0);
-  const grossProfit = state.sales.reduce((s, x) => s + x.profit, 0);
-  const expSum = state.expenses.reduce((s, x) => s + x.amount, 0);
-  const netProfit = grossProfit - expSum;
-  const stockCost = state.items.reduce((s, x) => s + (x.cost * x.qty), 0);
-
-  kpiSales.textContent = fmt(salesSum);
-  kpiProfit.textContent = fmt(netProfit);
-  kpiProfit.className = "kpi-val " + (netProfit >= 0 ? "pos" : "neg");
-  kpiStock.textContent = fmt(stockCost);
-  kpiExpenses.textContent = fmt(expSum);
-
-  const low = state.items.filter(x => x.qty < 3);
-  lowStockList.innerHTML = low.length
-    ? low.map(x => `<div class="row"><span>${x.name}</span><span class="neg">متبقي: ${x.qty}</span></div>`).join("")
-    : "لا توجد تنبيهات حالياً.";
-
-  stockList.innerHTML = state.items.map(x => `
-    <div class="row">
-      <div>
-        <div><strong>${x.name}</strong> <span class="badge">${x.cat}</span></div>
-        <div style="font-size:0.78rem; color:#6b7280">تكلفة: ${fmt(x.cost)} | بيع: ${fmt(x.price)} | متوفر: ${x.qty}</div>
-      </div>
-      <div>
-        <button class="small" onclick="adjustQty(${x.id}, 1)">+</button>
-        <button class="small" onclick="adjustQty(${x.id}, -1)">-</button>
-      </div>
-    </div>
-  `).join("") || "لا توجد قطع مضافة.";
-
-  saleItemSelect.innerHTML = state.items
-    .filter(x => x.qty > 0)
-    .map(x => `<option value="${x.id}">${x.name} (متوفر: ${x.qty} - ${fmt(x.price)})</option>`)
-    .join("");
-
-  salesList.innerHTML = state.sales.map(s => `
-    <div class="row">
-      <div>
-        <div><strong>${s.itemName}</strong> × ${s.qty} <span class="badge">${s.type === "debt" ? "آجل: " + s.customer : "نقدي"}</span></div>
-        <div style="font-size:0.78rem; color:#15803d">ربح العملية: ${fmt(s.profit)}</div>
-      </div>
-      <strong>${fmt(s.total)}</strong>
-    </div>
-  `).join("") || "لا توجد مبيعات بعد.";
-
-  debtList.innerHTML = state.debts.map(d => `
-    <div class="row">
-      <div>
-        <strong>${d.person}</strong> <span class="badge">${d.dir === "receivable" ? "لنا" : "علينا"}</span>
-        <div style="font-size:0.85rem">${fmt(d.amount)}</div>
-      </div>
-      <button class="small" onclick="settleDebt(${d.id})">تسديد</button>
-    </div>
-  `).join("") || "لا توجد ديون مسجلة.";
-}
-
-render();
-</script>
+<script src="app.js"></script>
 </body>
 </html>
